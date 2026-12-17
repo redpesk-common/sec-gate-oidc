@@ -22,7 +22,7 @@ Relies on use-space pcscd resource manager to read/write NFC scard/token.
 
 ## Supported readers/cards
 
-The code was tested with Mifare classic tokens but pcsc-lite supports most of CCID compliant tokens. Nevertheless note that each scard/token has it own flavor or API and data organization which may require config/code customization.
+The code was tested with Mifare classic tokens but pcsc-lite supports most of CCID compliant tokens. Nevertheless, note that each scard/token has it own flavour or API and data organization which may require config/code customization.
 
 * <https://ccid.apdu.fr/ccid/supported.html>
 
@@ -51,14 +51,14 @@ The simplest way to test your reader/token is to use pcsc-client with a custom c
 
 Json configuration is organized in sections:
 
-* **reader**: a subset of reader full name
-* **keys**: defined keys used when a command requires authentication
-* **cmds**: your commands list
-* **verbose**: level of verbosity when not passed from API with --verbose
+* **reader**: a subset of reader full name.
+* **keys**: defined keys used when a command requires authentication.
+* **cmds**: your commands list.
+* **verbose**: level of verbosity when not passed from API with --verbose.
 
 ### Reader
 
-It is a subset of reader name. When multiple readers respond to the subset first reader found is used. When no reader name is provided, oidc-pcsc uses first available reader. As a result if your have only one reader you do not have to know its name.
+It is a subset of reader name. When multiple readers respond to the subset first reader found is used. When no reader name is provided, oidc-pcsc uses first available reader. As a result, if your have only one reader you do not have to know its name.
 
 ```json
     // "ACR122U" for "ACS ACR122U PICC Interface 00 00"
@@ -81,11 +81,11 @@ Keys are only needed when your commands require authentication. This is typicall
 * **key-B** -> idx:1
 * **value**: ASCII or Hexa key value.
 
-Mifare-Classic support two keys A/B where both should have 6 bytes. Default keys on new cards is 0xFFFFFF for both keys. When a command does not specify a key default keysA is used for both read and write operation. Default should work with any new card.
+Mifare-Classic supports two keys A/B with both being 6 bytes long. Default keys on new cards is 0xFFFFFF for both keys. When a command does not specify a key, default key A is used for both read and write operations. Default should work with any new card.
 
 ### Commands
 
-Each scard model has a private physical organization (page, sector, blocs, ...) as well as it own authentication and API capabilities. As said before oidc-pcsc was tested with Mifare-Classic, if you need to support a different card model you may have to tweak configuration and code. Note that commands are stored in order and pcsc-client execute then from config order.
+Each scard model has a private physical organization (page, sector, blocs...), as well as it own authentication and API capabilities. As said before, oidc-pcsc was tested with Mifare-Classic, if you need to support a different card model you may have to tweak configuration and code. Note that commands are stored in order and pcsc-client execute then from config order.
 
 ```json
     "cmds": [
@@ -96,18 +96,18 @@ Each scard model has a private physical organization (page, sector, blocs, ...) 
     ]
 ```
 
-Each command should have:
+Each command should include:
 
-* **uid**: [mandatory] information used to identify command within your config
-* **group**: [optional] used to class command in config. pscsc-test command use --group=xx to only execute command from a given group. (default:0)
+* **uid**: [mandatory] information used to identify command in your config.
+* **group**: [optional] used to class command in config. pscsc-test command uses --group=xx to only execute command from a given group (default: 0).
 * **action**: [mandatory]
-  * **read**: read one/multiple blocs
-  * **write** read one/multiple blocs
+  * **read**: reads one/multiple blocs.
+  * **write** write one/multiple blocs.
   * **trailer**: write access control bit and authentication keys for a given sector.
-* **sec**: [optional] With Mifare/classic sector is map to 4 blocks also (sec:1,block:1) is equivalent to (block:5). Some token as NFC/type-2 requires a sector index. (default:0)
+* **sec**: [optional] with Mifare/classic, sector is mapped to 4 blocks, so (sec:1,block:1) is equivalent to (block:5). Some token like NFC/type-2 require a sector index (default: 0).
 * **blk**: [mandatory] block index for read and write commands.
-* **len**: [mandatory/read, optional/write] specify amount of data to read. With write action, 'len' is the maximum of data written, any remaining input is silently ignored. *Warning: it is the application responsibility to provide a buffer big enough to hold read data.*
-* **value**: [mandatory for write/trailer] provides information to write on the scard. The information may by provided in hexa or ascii form. Warning: depending on token/scard model writable size diverge. Mifare only supports 0x10,0x20,x30 value length. Last bloc written with trailer command is reserved for access control bits/keys.
+* **len**: [mandatory/read, optional/write] specifies the amount of data to read. With write action, 'len' is the maximum of data written, any remaining input is silently ignored. *Warning: it is the application responsibility to provide a buffer big enough to hold read data.*
+* **value**: [mandatory for write/trailer] provides information to write on the scard. The information may by provided in hexadecimal or ASCII form. Warning: depending on token/scard model, writable size diverge. Mifare only supports 0x10, 0x20, x30 value lengths. Last bloc written with trailer command is reserved for access control bits/keys.
 
 ## Trailer
 
@@ -117,13 +117,13 @@ Trailer is a specialized version of write command used to simplify access contro
 {"uid":"set-acls", "group": 2, "action":"trailer", "blk": 27, "key":"dfltA", "trailer": {"keyA": "key-a","keyB":"key-b","acls":["0xF0","0xF7","0x80","0x00"]}},
 ```
 
-***WARNING: trailer command can brick you scard/token.*** Writing a wrong ACL/keys will kill concerned block. Double, triple check your command on a single block/card before provisioning a set of cards.
+***WARNING: trailer command can brick your scard/token.*** Writing a wrong ACL/keys will kill concerned block. Double, triple check your command on a single block/card before provisioning a set of cards.
 
 * **group**: [recommended] while not mandatory 'trailer' commands are usually isolated in a private group, as they change access control and usually cannot be executed twice.
 * **blk**: [mandatory] with Myfare/classic block index should match the last bloc of a given sector/page with blocIdx modulo 4 == 3.
-* **key**: [optional] authentication key. When not provided trailer command uses default (0xFFFFFF) which should work with any new Mifare/classic card. After changing ACLs authentication key depends on your config.
-* **key-a/b**: [mandatory] The new access control key. Key-a/b should match a predefined key-uid from your 'keys' config section. Key-a/b are written with your acls bloc and will be required for further action on concerned blocs.
-* **acls**: [mandatory] The acls control bits of you trailer block. **WARNING** invalid acls data will brick all blocks from targeted page/sector. Check further note to create a valid acls blocs.
+* **key**: [optional] authentication key. When not provided, trailer command uses default (0xFFFFFF) which should work with any new Mifare/classic card. After changing ACLs authentication key depends on your config.
+* **key-a/b**: [mandatory] The new access control key. Key-a/b should match a predefined key-uid from your 'keys' config section. Key-a/b are written with your acls block and will be required for further action on concerned blocks.
+* **acls**: [mandatory] The ACLs control bits of you trailer block. **WARNING** invalid ACLs data will brick all blocks from targeted page/sector. Check further note to create a valid ACLs block.
   * references: <https://www.nxp.com/docs/en/data-sheet/MF1S70YYX_V1.pdf>
   * online acl: <http://calc.gmss.ru/Mifare1k/>
   * example: "acls":["0x08","0x77","0x8F","0x00"]} key-A readable, key-B writable
@@ -132,13 +132,13 @@ Trailer is a specialized version of write command used to simplify access contro
 
 Trailer access control is composed of 4 bytes.
 
-* The 3 first bytes store the access control as such. Acls are stored in both normal and inverted bit values.
+* The 3 first bytes store the access control as such. ACLs are stored in both normal and inverted bit values.
 * Last byte is free and available as user-data.
-* *Any error in acls data will brick the 4 blocs of concerned page**
+* *Any error in ACLs data will brick the 4 blocks of concerned page**
 
-**Acls are too complex/risky for normal human**: use  <http://calc.gmss.ru/Mifare1k>
+**ACLs are too complex/risky for normal humans**: use  <http://calc.gmss.ru/Mifare1k>
 
-Here after default configuration for a new scard.
+Here after default configuration for a new scard:
 
 ```bash
     // ---
@@ -153,11 +153,11 @@ Here after default configuration for a new scard.
     // ----
 ```
 
-For further information: check NXP Mifare chapter 8.7.2 [MF1S70YYX](https://www.nxp.com/docs/en/data-sheet/MF1S70YYX_V1.pdf)
+For further information: check NXP Mifare chapter 8.7.2 [MF1S70YYX](https://www.nxp.com/docs/en/data-sheet/MF1S70YYX_V1.pdf).
 
-## Sample full config
+## Full config example
 
-Note: the 'set-acls' command (group=2) should work for a new card. But after 1st usage do not forget that 'key-b' will be required to write concerned trailer bloc.
+Note: the 'set-acls' command (group=2) should work for a new card. But after first usage do not forget that 'key-b' will be required to write concerned trailer block.
 
 ```json
 {
@@ -188,7 +188,7 @@ Note: the 'set-acls' command (group=2) should work for a new card. But after 1st
 
 ## Config APIs
 
-High level API, hopefully match most application requirements.
+High level API, matching most application requirements:
 
 ```c
  #include <pcsc-config.h>
@@ -197,13 +197,13 @@ High level API, hopefully match most application requirements.
  int pcscExecOneCmd(pcscHandleT *handle, const pcscCmdT *cmd, u_int8_t *data);
 ```
 
-* **pcscParseConfig**: parse a config.json as defined in previous chapters.
-* **pcscCmdByUid**: find a command from its 'uid' and return command handle
-* **pcscExecOneCmd**: execute a command from its handle
+* **pcscParseConfig**: parses a config.json as defined in previous chapters.
+* **pcscCmdByUid**: finds a command from its 'uid' and returns command handle.
+* **pcscExecOneCmd**: executes a command from its handle.
 
-## Pcsc APIs
+## PCSC APIs
 
-### Connecting to pcsc reader
+### Connecting to PCSC reader
 
 ```c
  #include <pcsc-glue.h>
@@ -213,12 +213,12 @@ High level API, hopefully match most application requirements.
  const char* pcscErrorMsg (pcscHandleT *handle);
 ```
 
-* **pcscConnect**: connect to a given reader: "readername" should be a subset of full reader name. When NULL first reader available is used. "uid" is a free *human-readable* string used to track debug messages.
-* **pcscDisconnect**: close and free reader connection.
-* **pcscSetOpt**: pcsc handle is opaque and options require a setter (
-  * PCSC_OPT_TIMEOUT
-  * PCSC_OPT_VERBOSE,
-* **pcscErrorMsg**: last command error message
+* **pcscConnect**: connects to a given reader: "readername" should be a subset of full reader name. When NULL, first reader available is used. "uid" is a free *human-readable* string used to track debug messages.
+* **pcscDisconnect**: closes and frees reader connection.
+* **pcscSetOpt**: pcsc handle is opaque and options require a setter:
+  * PCSC_OPT_TIMEOUT,
+  * PCSC_OPT_VERBOSE.
+* **pcscErrorMsg**: last command error message.
 
 ### Connecting to scard/token in synchronous or asynchronous mode
 
@@ -233,16 +233,16 @@ High level API, hopefully match most application requirements.
  u_int64_t pcscGetCardUuid (pcscHandleT *handle);
 ```
 
-* **pcscReaderCheck**: in synchronous mode wait xx ticks for reader to be ready. Default ticks is 60s, and can be changed with timeout option.
-* **pcscMonitorReader**: start monitoring thread and register callback and context. Unfortunately pcsc-lite does not support asynchronous operation and application should register a dedicated thread to run pcsc operations in background.
-* **pcscMonitorWait**: wait for monitor thread to finish. `Action=PCSC_MONITOR_WAIT|PCSC_MONITOR_CANCEL`
-* **pcscGetCtx**: return handle context provided by pcscMonitorReader.
-* **pcscGetCardUuid**: check scard ATR and return UUID. If card is not supported this returns an error.
-* **pcscStatusCbT** monitoring callback signature register by pcscMonitorReader. This callback is called each time reader status changes. Typically when a scard is inserted/removed. As callback gets pcsc handle it can run any commands. Check main-pcsc.c for sample.
+* **pcscReaderCheck**: in synchronous mode, wait xx ticks for reader to be ready. Default tick is 60s, and can be changed with timeout option.
+* **pcscMonitorReader**: starts monitoring thread and registers callback and context. Unfortunately pcsc-lite does not support asynchronous operation and application should register a dedicated thread to run pcsc operations in background.
+* **pcscMonitorWait**: waits for monitor thread to finish `Action=PCSC_MONITOR_WAIT|PCSC_MONITOR_CANCEL`.
+* **pcscGetCtx**: returns handle context provided by pcscMonitorReader.
+* **pcscGetCardUuid**: checks scard ATR and returns UUID. If card is not supported this returns an error.
+* **pcscStatusCbT** monitoring callback signature register by pcscMonitorReader. This callback is called each time reader status changes, typically when a scard is inserted/removed. As callback gets pcsc handle, it can run any commands. Check main-pcsc.c for an example.
 
 ### Reading/Writing to scard/token
 
-Low level commands, most users may prefer to rather pcscExecOneCmd.
+Low level commands, most users may rather prefer pcscExecOneCmd.
 
 ```c
  #include <pcsc-glue.h>
@@ -252,28 +252,28 @@ Low level commands, most users may prefer to rather pcscExecOneCmd.
  int pcsWriteTrailer (pcscHandleT *handle, const char *uid, u_int8_t secIdx, u_int8_t blkIdx, const pcscKeyT *key, const pcscTrailerT *trailer);
 ```
 
-* **pcscNewKey**: create a new key.
-  * value: uint8 array, buffer should remain valid after api call.
+* **pcscNewKey**: creates a new key.
+  * value: uint8 array, buffer should remain valid after API call.
   * len: buffer len, if len=0 then strlen(value) is used.
-* **pcsWriteBlock**: write bloc on scard/token.
-  * uuid: is used only for debug purpose.
-  * secIdx: sector index. Use with NFC-type2 but not with MiFare
-  * blkIdx: block index. Note that with Mifare/classic sector/page is equivalent to blocIdx/4.
-  * dataBut: the buffer to write
-  * dataLen: the length to write. Depending on your scard/token length as constrains. With Mifare/classic you should write full block len=0x10,0x20,x30 and should not break page/sector boundary. Do not forget that you may write by block, but then authentication is by sector/page.
+* **pcsWriteBlock**: writes block on scard/token.
+  * uuid: is used only for debug purposes.
+  * secIdx: sector index. Used with NFC-type2 but not with MiFare.
+  * blkIdx: block index. Note that, with Mifare/classic, sector/page is equivalent to blkIdx/4.
+  * dataBut: the buffer to write.
+  * dataLen: the length to write. Depending on your scard/token, length is constrained: With Mifare/classic you should write full block len=0x10,0x20,x30 and should not break page/sector boundary. Do not forget that you may write by block, but then authentication is by sector/page.
   * key: key handle to be used for operation authentication.
 
-* **pcscReadBlock**: read bloc on scard/token.
+* **pcscReadBlock**: read block on scard/token.
   * uuid: is used only for debug purposes.
-  * secIdx: sector index. Use with NFC-type2 but not with MiFare
+  * secIdx: sector index. Used with NFC-type2 but not with MiFare.
   * blkIdx: block index.
-  * dataBut: buffer address where to place result
-  * dataLen: input dataBuf size, return amount of effective data read.
+  * dataBut: buffer address where to place result.
+  * dataLen: input dataBuf size, returns amount of effective data read.
   * key: key handle to be used for operation authentication.
 
-* **pcsWriteTrailer**: write a bloc on scard/token.
+* **pcsWriteTrailer**: write a block on scard/token.
   * uuid: is used only for debug purposes.
-  * secIdx: sector index. Use with NFC-type2 but not with MiFare
-  * blkIdx: block index. Block index should match last bloc of a given page/sector.
+  * secIdx: sector index. Used with NFC-type2 but not with MiFare.
+  * blkIdx: block index. Block index should match last block of a given page/sector.
   * key: key handle to be used for operation authentication.
-  * trailer: trailer handle as created from pcscNewKey api.
+  * trailer: trailer handle as created from pcscNewKey API.

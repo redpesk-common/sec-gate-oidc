@@ -1,6 +1,6 @@
-# API sgate
+# sgate API
 
-sgate support the following API defined within oidc-idsvc.c source file.
+sgate supports the following API defined in oidc-idsvc.c source file.
 
 ```C
 static afb_verb_t idsvcVerbs[] = {
@@ -19,9 +19,9 @@ static afb_verb_t idsvcVerbs[] = {
 };
 ```
 
-## ping
+## Ping
 
-Simple command to check if binding and API is responding.
+Simple command to check if binding and API are responding.
 
 Question:
 
@@ -44,7 +44,7 @@ Response:
 
 ## idp-query-conf
 
-Return the list of configured IDP matching requested LOA with all necessary
+Returns the list of configured IDP matching requested LOA with all necessary
 information for presenting a login UI to the end-user.
 This returns any IDP with an LOA greater or equal to requested LOA.
 
@@ -53,7 +53,7 @@ This returns any IDP with an LOA greater or equal to requested LOA.
     ws:/sgate/idp-query-conf?query="{'loa':1}"
 ```
 
-The API return IDPs list to present to end-user as well as the alias
+The API returns an IDPs list to present to end-user as well as the alias
 that requested the permission.
 
 ```json
@@ -103,7 +103,7 @@ that requested the permission.
 
 ## idp-query-usr
 
-Return the list of IDP used by an existing user.
+Returns the list of IDPs used by an existing user.
 This API is used to link two federated accounts.
 
 ```json
@@ -111,7 +111,7 @@ This API is used to link two federated accounts.
     ws:/sgate/idp-query-conf?query="{'pseudo':'xxxx', email=:'xxxx'}"
 ```
 
-The API return IDPs list to present to end-user as well as the alias
+The API returns an IDPs list to present to end-user, as well as the alias
 that requested the permission.
 
 ```json
@@ -152,16 +152,16 @@ that requested the permission.
 
 ## session-get
 
-Return current session cookies values as a json array
+Returns current session cookies values as a json array.
 
 * 1st contains federated user as returned from the IDP user info service.
   The content of this may vary depending on IDP requested scope and
   are typically what is presented to user for initial provisioning.
 
-* 2nd contains social identity at the idp side, the two potentially useful
+* 2nd contains social identity at the IDP side. The two potentially useful
   pieces of information are: idp-\>uid and the idp-\>fedkey.
 
-* 3rd contains use authentication profile.
+* 3rd contains user authentication profile.
   It contains the requested scope and the attached loa.
 
 Question
@@ -202,8 +202,8 @@ Response
 
 ## session-reset
 
-Reset session LOA to zero (public access) and return config sgate globals urls.
-Client UI is responsible to the end-user to adequate HTML page
+Resets session LOA to zero (public access) and returns sgate config global URLs.
+Client UI is responsible to redirect the end-user to adequate HTML page
 (usually 'home' or 'login').
 
 Question:
@@ -234,7 +234,7 @@ Response:
 
 ## session-event
 
-Subscribe to sgate notification event.
+Subscribes to sgate notification event.
 
 A new event is generated each time a privilege is refused or a session reset.
 
@@ -261,7 +261,7 @@ Response:
 
 ## usr-check
 
-Check if a user attribute is already present in the database federated user store.
+Checks if a user attribute is already present in the database federated user store.
 Technically this request is processed by fedid binding.
 Response is either 'available' when not present or 'locked' if already present in base.
 
@@ -272,7 +272,7 @@ Question:
     ws:/sgate/usr-check?query={"label":"email","value":"fulup@iot.bzh"}
 ```
 
-Response
+Response:
 
 ```
 {
@@ -287,10 +287,10 @@ Response
 
 ## usr-register
 
-Register a new user if email/pseudo are available.
-The response when successful includes a target where UI should redirect the end-user.
-When pseudo/user already exists usr-registers fail with an error status,
-in this case application should try usr-federate api.
+Registers a new user if email/pseudo are available.
+The response, when successful, includes a target where UI should redirect the end-user.
+When pseudo/user already exists, usr-register fails with an error status.
+In this case application should try usr-federate API.
 
 Question:
 
@@ -317,11 +317,11 @@ Response:
 
 ## usr-federate
 
-When a user email/pseudo is already used within federated dbstore both social
-idp accounts need to be linked. In order to initiate account federation linking,
-UI should call usr-federate api.
+When a user email/pseudo is already used within federated database store, both social
+IDP accounts need to be linked. In order to initiate account federation linking, the
+UI should call usr-federate API.
 
-This API prepares federation and notifies UI where to go to prove ownership
+This API prepares federation and notifies the UI where to go to prove ownership
 of both social accounts and return the target HTML page where the user should
 be redirected.
 

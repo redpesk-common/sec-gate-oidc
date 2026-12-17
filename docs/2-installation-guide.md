@@ -2,7 +2,7 @@
 
 ## From package
 
-You can run the same command on a target runing a redpesk OS or in the [SDK container]({% chapter_link sdk-container-doc.overview %}) (development mode).
+You can run the same command on a target running a redpesk OS or in the [SDK container]({% chapter_link sdk-container-doc.overview %}) (development mode).
 
 ```bash
 dnf install sec-gate-oidc sec-gate-fedid-binding sec-gate-webui
@@ -10,13 +10,13 @@ dnf install sec-gate-oidc sec-gate-fedid-binding sec-gate-webui
 
 ## From sources
 
-When developing inside the SDK container, to install the build dependencies, run the following command:
+When developing inside the SDK container, run the following command to install the build dependencies:
 
 ```bash
 dnf builddep sec-gate-oidc sec-gate-fedid-binding sec-gate-webui
 ```
 
-Then clone and build from sources.
+Then clone and build from sources:
 
 ```bash
     git clone https://github.com/redpesk-common/sec-gate-fedid-binding.git
@@ -24,7 +24,7 @@ Then clone and build from sources.
 ```
 
 Build and install fedid-binding first, as the secure gate extension depends
-on fedid types converters ship as part of fedid-binding.
+on fedid types converters shipped as part of fedid-binding.
 
 ```bash
     mkdir build

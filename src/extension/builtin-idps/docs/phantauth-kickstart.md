@@ -1,24 +1,24 @@
-# phantauth Quick start IDP configuration
+# PhantAuth IDP configuration quickstart
 
-phantauth is not a readl IDP, but more a tool for openid-connect client test and certification. It hardly requires configuration and might be very convenient for your CI/QA testing environment.
+PhantAuth is not a real IDP, but more a tool for openid-connect client test and certification. It hardly requires configuration and might be very convenient for your CI/QA testing environment.
 
-Note that Phantauth provides a quite complete set od REST api to automate your CI testing scenario. Check API documentation [here](https://www.phantauth.net/api/)
+Note that PhantAuth provides a quite complete set of REST API to automate your CI testing scenario. Check API documentation [here](https://www.phantauth.net/api/)
 
 ![home-documentation](../../../../docs/assets/phantauth/01-documentation-api.png)
 
-## 1- request a developer account.
+## Request a developer account
 
-Phantauth is fully opensource, and no registration is required. This does not prevent you from giving a small donation to cover operation costs [pricing](https://www.phantauth.net/doc/#pricing)
+PhantAuth is fully open source, and no registration is required. This does not prevent you from giving a small donation to cover operation costs [pricing](https://www.phantauth.net/doc/#pricing).
 
-## 2- get your application client-id
+## Get your application clientid
 
-Phantauth allows you to use any random client-id. Simply generate a secret [here](https://www.phantauth.net/)
+PhantAuth allows you to use any random clientid. Simply generate a secret [here](https://www.phantauth.net/).
 
 ![register-clientid](../../../../docs/assets/phantauth/02-get-clientid.png)
 
-## 3- register your login url
+## Register your login URL
 
-No need to register your redirect_uri, any one will do the job. This being said, you still need a valid end point to accept redirect after a valid authentication.
+No need to register your redirect URI, any one will do the job. This being said, you still need a valid endpoint to accept redirect after a valid authentication.
 
 ```json
     "statics": {
@@ -27,18 +27,18 @@ No need to register your redirect_uri, any one will do the job. This being said,
     }
 ```
 
-## 4- Add users
+## Add users
 
-No need to request a user. Phantauth provides a fake login with no password. At login time user may choose its own attributes.
+No need to request a user. PhantAuth provides a fake login with no password. At login time user may choose its own attributes.
 
 ![register-user](../../../../docs/assets/phantauth/04-authenticate-user.png)
 
 
-## 6- mapping role on sgate security attributes
+## Mapping role on sgate security attributes
 
-Phantauth does not handle groups/roles as such. Nevertheless for testing purposes you may still use gender or order other attributes as fake security attributes.
+PhantAuth does not handle groups/roles as such. Nevertheless, for testing purposes, you may still use gender or other attributes as fake security attributes.
 
-For this, create a profile that requests corresponding identity attributes. Available scope [here](https://www.phantauth.net/doc/integration#scope)
+To do so, create a profile that requests corresponding identity attributes. Available scope [here](https://www.phantauth.net/doc/integration#scope).
 
 ```json
 
@@ -49,7 +49,7 @@ For this, create a profile that requests corresponding identity attributes. Avai
 
 ```
 
-Then map one of the return keys from JWT token_id as sgate security attribute.
+Then map one of the returned keys from JWT token_id as sgate security attribute.
 
 ```json
     "schema": {
@@ -57,9 +57,9 @@ Then map one of the return keys from JWT token_id as sgate security attribute.
     },
 ```
 
-## 7 Minimalist phantauth config.
+## Minimalist PhantAuth config
 
-A minimalist configuration may look like the following one. Check for config chapter for full config options.
+A minimalist configuration may look like the following one. Check the configuration section for options list.
 
 ```json
 {

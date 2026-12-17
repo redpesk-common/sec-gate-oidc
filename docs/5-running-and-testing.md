@@ -2,27 +2,27 @@
 
 afb-sec-gate-oidc is an afb-binder-v4 extension and cannot work with afb-binder-v3.
 
-Check with `afb-binder --version` that your version >= 4.0.0
+Check with `afb-binder --version` that your version is greater than or equal to 4.0.0
 
 ## Requirements
 
-* you should have a valid afb-binder > v4.0.0 installed.
-* you should write or copy a sample oidc-config.json
+* you should have a valid afb-binder >= v4.0.0 installed.
+* you should write or copy a sample oidc-config.json.
 * you should know the path to:
 
-  * `libafb-sec-gate-oidc-ext.so` extension
-  * `fedid-binding.so` binding
-  * `libfedid-types.so` type converters
+  * `libafb-sec-gate-oidc-ext.so` extension.
+  * `fedid-binding.so` binding.
+  * `libfedid-types.so` type converters.
 
 * you need a test client
   * `sec-gate-oidc` basic HTML/JS testing pages.
-  * `sec-gate-webui` for one-page HTML Angular
+  * `sec-gate-webui` for one-page HTML Angular.
 
-If you run redpesk or a [`SDK` container]({% chapter_link sdk-container-doc.overview %}), simply install the package with `dnf install sec-gate-oidc`
+If you run redpesk or an [`SDK` container]({% chapter_link sdk-container-doc.overview %}), simply install the package with `dnf install sec-gate-oidc`
 
 ## Quick test
 
-### start sec-gate-oidc samples
+### Start sec-gate-oidc examples
 
 Use one of the default config templates to write your own one and start
 the binder with your own oidc-config.json
@@ -33,16 +33,15 @@ the binder with your own oidc-config.json
 ```
 
 **Note:** *any test with an external authority requires a minimum level of remote configuration.
-Check specific IDPs requirement before trying oidc-oauth2.json samples.*
+Check specific IDPs requirement before trying oidc-oauth2.json examples.*
 
 ### Connect to HTML5 test page
 
 Connect your browser to your sec-gate-oidc service with `https://target:port`
 to display corresponding HTML5 test page.
-When testing on your local machine redirect uri should look like
-https://localhost:1234 when running sgate on a target,
-then your should use https://target-ip-addr
-
+When testing on your local machine, redirect URI should look like
+https://localhost:1234. When running sgate on a target you should
+use https://target-ip-addr.
 * Note:
 
   * HTTPS requires SSL certificates.
@@ -55,37 +54,20 @@ then your should use https://target-ip-addr
 
 ### Run a test from building tree
 
-Create a custom config file from samples available at '../data/etc/oidc-\*.json'.
-When config looks good try it with afb-binder --config.
+Create a custom config file from examples available at '../data/etc/oidc-\*.json'.
+When the configuration looks good try it with afb-binder --config.
 
-Note that it is a good 'best-practice' to check your json config
-with 'jq' on equivalent tools before trying to use it.
+Note that it is a good practice to check your json config
+with 'jq' or equivalent tools before trying to use it.
 
 ```bash
     jq < ../data/etc/my-oidc-config.json
     afb-binder --config=../data/etc/my-oidc-config.json -v
 ```
 
-### Warning NFC USB reader (ACR122U) with pcscd
+## Setup your HTTPS/TLS environment
 
-* Do not forget to update NFC kernel module blacklist
-
-  * sudo cp $SOURCES/libs/pcscd-client/test/nfc-blacklist.conf /etc/modprobe.d
-
-  * rmmod nfc and dependencies (or reboot)
-
-  * systemctl enable pcscd.service
-
-Check with you USB reader is visible with
-
-```bash
-    ./build/package/bin/pcscd-client --list
-    -- reader[?]=ACS ACR122U PICC Interface 01 00
-```
-
-## set up your HTTPS/TLS environment
-
-You need TLS certificate for your HTTPS connection.
+You need a TLS certificate for your HTTPS connection.
 In development mode you may use `$SGATE/data/ssl/gen-cert.sh` to generate as many as you need.
 
 Generated certificate should be declared with "https-cert" and "https-key" of afb-binder configuration.
@@ -97,18 +79,18 @@ Generated certificate should be declared with "https-cert" and "https-key" of af
   "extension": "./package/lib/libafb-sec-gate-oidc-ext.so",
 ```
 
-## make visible your HTML pages/applications
+## Make visible your HTML pages/applications
 
 Make visible your HTML/JS files from sgate in order to expose it to client browser.
-For test you probably want to run everything with relative path from afb-binder rootdir.
+During tests you probably want to run everything with relative path from afb-binder rootdir.
 
 ```json
    "roothttp": ".",
    "rootdir":  "../data/htdocs",
 ```
 
-Note: if your application requires some absolute path use alias to make visible
-external to rootdir file to client browser.
+Note: if your application requires some absolute path, use alias to make files external to
+rootdir visible to client browser.
 
 ```json
  "alias": [
@@ -124,10 +106,10 @@ sgate ships two sets of login pages.
 * Simple/HTML5: for developer to understand the protocols.
 * Angular/HTML5: for people who need a modern and production oriented HTML5/UI.
 
-First one is ship within source code ```$SOURCES/data/htdocs```,
-second is ship through an independent package named ```sec-gate-webui```.
+The first one is shipped within source code ```$SOURCES/data/htdocs```,
+the second one is shipped through an independent package named ```sec-gate-webui```.
 
-When installed your HTML pages should match with the global section of your configuration.
+When installed, your HTML pages should match the global section of your configuration.
 
 ```json
      "globals": {
@@ -138,9 +120,9 @@ When installed your HTML pages should match with the global section of your conf
       },
 ```
 
-'onepage' HTML5 url style is supported and configured URLs may include '#' and/or
-as many query list arguments as needed. The only constraint is that when using a
-query list configured URL should include a trailing '&'
+'onepage' HTML5 URL style is supported and configured URLs may include '#' and/or
+as many query list arguments as needed. The only constraint is that, when using a
+query list, configured URL should include a trailing '&'.
 
 ```json
      "globals": {
@@ -151,8 +133,8 @@ query list configured URL should include a trailing '&'
       },
 ```
 
-**WARNING**: global section uses browser URL not disk path.
-If URL/fullpath do not match afb-binder rootdir/httproot you should use
+**WARNING**: global section uses browser URL, not disk path.
+If URL/fullpath does not match afb-binder rootdir/httproot, you should use
 the alias section to create an adequate match.
 
 ```json
@@ -163,44 +145,44 @@ the alias section to create an adequate match.
 ]
 ```
 
-When correctly configured trying to access a protected resource, should redirect
-your browser to your login page. Either to select one IDP from a list,
-or directly to your IDP if you only use one.
+When correctly configured, trying to access a protected resource should redirect
+your browser to either your login page to select one IDP from a list,
+or your IDP if you only use one.
 
 ## Configure your IDP
 
-This is the most tricky part as configuration is specific to every IDP.
-Nevertheless all IDPs share equivalent requirements to register a new application:
+This is the most tricky part as configuration is specific to each IDP.
+Nevertheless, all IDPs share equivalent requirements to register a new application:
 
-* register as a developer, some like Google, Microsoft,... request a credit card,
+* register as a developer: some like Google, Microsoft... request a credit card,
   even if they promise that it is only to be sure that you are not a robot and
   that they will never use it.
 
-* register an application: most IDP will ask for: name, logo, ...
+* register an application: most IDPs will ask for name, logo...
 
-* register application login redirect uri. This is the uri where your browser
+* register application login redirect URI: this is the URI where your browser
   is redirected after a successful authentication.
-  Note that this uri does not need to be visible from the IDP,
+  Note that this URI does not need to be visible from the IDP,
   it only has to be visible from your browser.
   As a result https://localhost:1324 or https://my-board.local can be valid.
 
 * optionally they may ask a logout request.
-  Note that contrarily to login uri the logout one should be directly accessible from the IDP.
+  Note that contrarily to the login URI, the logout one should be directly accessible from the IDP.
   This is because logout is a back channel request that happens when user session terminates.
 
 In order to test social authentication we recommend the 3 following authorities:
 
 * [github](https://github.com/settings/applications/new): while not OpenID-connect but
    only oAuth2 compliant, Github remains very simple and flexible to use as identity authority.
-   Furthermore as yourself and most of your developers bodies should already have an account
+   Furthermore as yourself and most of your developers bodies should already have an account,
    it is a very simple option to share test/config with colleagues and friends.
 
 * [phantauth](https://www.phantauth.net/): this is not a real identity authority
   but more a very friendly reference tool to test/debug applications.
   Phantauth does not require any registration.
   You may generate as many client-id as needed and login page only asks a login without password.
-  Note that Phantauth allows to provision user or application directly via REST request
-  which might be very useful when trying to build an automatic CI test scenario.
+  Note that Phantauth allows provisioning user or application directly via REST request,
+  which may be very useful when trying to build an automatic CI test scenario.
 
 * [onlogin](https://www.onelogin.com/developer-signup): this is a real identity provider
   that supports far more than openid. It's developer account is simple to activate and the
@@ -209,7 +191,6 @@ In order to test social authentication we recommend the 3 following authorities:
 
   see onelogin [kick-start]({% chapter_link oidc_binding.kickstarts.onelogin-idp-config %})
 
-They are many other openid-connect authorities that proposes free developer accounts.
-Unfortunately we did not find application registration as intuitive as on github or onelogin.
+They are many other openid-connect authorities that propose free developer accounts.
+Unfortunately we did not find application registration as intuitive as on Github or onelogin.
 
-## JWT

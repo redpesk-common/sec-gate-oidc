@@ -1,21 +1,20 @@
-# pam Quick start IDP configuration
+# PAM IDP configuration quickstart
 
 PAM is obviously not openid-connect compliant.
-Like for LDAP sgate fakes an IDP.
-With pam sgate map /etc/passwd uid as a federated user ID and use GIDS as security attributes.
+Like for LDAP, sgate fakes an IDP.
+With PAM, sgate maps /etc/passwd UID as a federated user ID and use GIDs as security attributes.
 
-Standard PAM login does not support SSO (Single Sign-On) and each time a session timeouts,
+Standard PAM login does not support SSO (Single Sign-On) and each time a session timeouts
 you will have to confirm your password.
 
-Note that pam is implemented as an external IDP plugin and should be used as a template
+Note that PAM is implemented as an external IDP plugin and should be used as a template
 to interface with any other non standard authority.
 
-## 1- request a developer account.
+## Request a developer account
 
-While requesting a PAM developer account is obviously out of scope.
-You will nevertheless need the root account to:
+While requesting a PAM developer account is obviously out of scope, you will nevertheless need the root account to:
 
-* add new sgate users (UID >= 1000)
+* add new sgate users (UID >= 1000).
 * give /etc/shadow read access to sgate process.
 
 For this you may use the following commands:
@@ -31,10 +30,10 @@ For this you may use the following commands:
     sudo usermod -a -G shadow user-running-sgate-process
 ```
 
-## 2- get your application client-id
+## Get your application clientid
 
-pam does not use application client-id or schema.
-Nevertheless it is an external plugin and config should know where to find it.
+PAM does not use application clientid or schema.
+Nevertheless, it is an external plugin and config should know where to find it.
 
 ```json
     "plugin": {
@@ -48,20 +47,20 @@ Nevertheless it is an external plugin and config should know where to find it.
               Note that providing search path is optional if plugin is reachable via ldconfig.
 
 * **gids**: gids is the maximum number of groups allowed for a given user.
-            When GIGS exist they are mapped as sgate security attributes.
-            If this number is too small, an error is logged and no security attributes get loaded.
+            When GIDs exist they are mapped as sgate security attributes.
+            If this number is too small, an error is logged and no security attribute gets loaded.
             (default 32)
 
-* **uidmin**: minimum uid to propose for login, in order to exclude system user from possible selection.
+* **uidmin**: minimum UID to propose for login, in order to exclude system user from possible selection.
               (default 1000)
 
-* **avatar**: default pam user avatar. (default: /sgate/pam/avatar-dflt.png)
+* **avatar**: default PAM user avatar (default: /sgate/pam/avatar-dflt.png).
 
-## 3- register your login url
+## Register your login URL
 
 Like for LDAP, there is no need to register a login URL, default should work
-for most developers. Furthermore it is recommended to use websocket over a
-get/post form to check a login/passwd. The logo is the logo that should be
+for most developers. Furthermore, it is recommended to use websocket over a
+GET/POST form to check a login/passwd. The logo is the logo that should be
 displayed to help user select the right authentication authority.
 
 ```json
@@ -71,11 +70,11 @@ displayed to help user select the right authentication authority.
     }
 ```
 
-## 4- retrieve application clientid/secret
+## Retrieve application clientid/secret
 
-There is no clientid/secret the credential section is unused.
-On the other hand as pam does not provide an authentication page,
-you should provide one and register it within the wellknown section.
+There is no clientid/secret, the credential section is unused.
+As pam does not provide an authentication page you should provide one
+and register it within the wellknown section.
 
 ```json
     "wellknown": {
@@ -84,26 +83,26 @@ you should provide one and register it within the wellknown section.
 ```
 
 This page should request user login/password and either post it back to
-the same uri end point, or better as explained before use the websocket
+the same URI end point or, even better, use the websocket
 API to check login/password validity.
-Check sample pam login page at $SOURCE/data/htdocs/idps/pam/login.html
+Check example PAM login page at $SOURCE/data/htdocs/idps/pam/login.html.
 
 ![login-page](../../../docs/assets/pam/04-pam-login-form-sample.png)
 
 
-## 5- Add users
+## Add users
 
-Any user >= uidmin having pam 'login' capability  should be able to access sgate login.
+Any user >= uidmin having PAM 'login' capability should be able to access sgate login.
 
-## 6- mapping role on sgate security attributes
+## Mapping role on sgate security attributes
 
 Any group present for user within /etc/groups are automatically used as sgate security attributes.
 
 **NOTE**: PAM uses profile 'scope' to map /etc/pam.d applications.
-With the scope 'login' you /etc/pam.d/login should be present.
+With the scope 'login' /etc/pam.d/login should be present.
 Feel free to configure PAM to match your authentication constraint to reach higher
-level of LOA(Level Of Assurance) with something more secure than login/password.
-(i.e NFS reader, PKI, ...)
+level of LOA (Level Of Assurance) with something more secure than login/password.
+(e.g. NFS reader, PKI...)
 
 ```json
     "profiles": [
@@ -111,12 +110,12 @@ level of LOA(Level Of Assurance) with something more secure than login/password.
     ]
 ```
 
-Further information on PAM service module [here](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/6/html/managing_smart_cards/creating_pam_modules)
+Further information on PAM service module [here](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/6/html/managing_smart_cards/creating_pam_modules).
 
 
-## 7 Minimalist pam config.
+## Minimalist PAM config
 
-A minimalist configuration may look like the following one. Check for config chapter for full config options.
+A minimalist configuration may look like the following one. Check for configuration section for options list.
 
 ```json
 {
