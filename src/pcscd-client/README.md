@@ -33,6 +33,23 @@ The code was tested with Mifare classic tokens but pcsc-lite supports most of CC
 * ACR 122 reader <http://downloads.acs.com.hk/drivers/en/API-ACR122U-2.02.pdf>
 * Card IDs  <http://pcscworkgroup.com/Download/Specifications/pcsc3_v2.01.09_sup.pdf>
 
+## Warning for NFC USB reader (ACR122U) with pcscd
+
+* Do not forget to update NFC kernel module blacklist
+
+  * sudo cp $SOURCES/libs/pcscd-client/test/nfc-blacklist.conf /etc/modprobe.d
+
+  * rmmod nfc and dependencies (or reboot)
+
+  * systemctl enable pcscd.service
+
+Check that your USB reader is visible with
+
+```bash
+    ./build/package/bin/pcscd-client --list
+    -- reader[?]=ACS ACR122U PICC Interface 01 00
+```
+
 ## Testing
 
 The simplest way to test your reader/token is to use pcsc-client with a custom config.json. Note that pcsc-client should be available for major Linux distributions.
@@ -184,11 +201,9 @@ Note: the 'set-acls' command (group=2) should work for a new card. But after fir
 }
 ```
 
-## OIDC-pcsc C/APIs
-
 ## Config APIs
 
-High level API, matching most application requirements:
+High level API, matching most applications requirements:
 
 ```c
  #include <pcsc-config.h>
